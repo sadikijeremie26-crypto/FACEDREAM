@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FACEDREAM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f0f2f5;color:#222}
+header{background:#1877f2;color:white;padding:18px;text-align:center;font-size:27px;font-weight:bold}
+main{max-width:450px;margin:35px auto;padding:20px}
+.card{background:white;padding:22px;border-radius:14px;box-shadow:0 2px 10px #0001}
+h2{text-align:center;color:#1877f2}
+input{width:100%;padding:14px;margin:8px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
+button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:8px;background:#1877f2;color:white;font-size:16px;font-weight:bold}
+button.secondary{background:#555}
+#message{padding:10px;text-align:center;overflow-wrap:anywhere}
+#account{display:none}
+</style>
+</head>
+<body>
+<header>FACEDREAM</header>
+<main>
+<div class="card">
+<h2>Bienvenue sur FACEDREAM</h2>
+<p style="text-align:center">Connecte-toi ou crée ton compte.</p>
+
+<div id="login">
+<input id="name" placeholder="Ton nom (pour créer un compte)">
+<input id="email" type="email" placeholder="Adresse e-mail">
+<input id="password" type="password" placeholder="Mot de passe">
+<button id="signup">Créer un compte</button>
+<button id="signin" class="secondary">Se connecter</button>
+</div>
+
+<div id="account">
+<h2>Mon compte</h2>
+<p id="welcome"></p>
+<button id="logout" class="secondary">Se déconnecter</button>
+</div>
+<p id="message"></p>
+</div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {
+ getAuth, createUserWithEmailAndPassword,
+ signInWithEmailAndPassword, updateProfile,
+ onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyC144Yi8M20PUN2lSy8EdVCX0sZoinmDug",
+ authDomain: "facedream-77f9e.firebaseapp.com",
+ projectId: "facedream-77f9e",
+ storageBucket: "facedream-77f9e.firebasestorage.app",
+ messagingSenderId: "1007793332080",
+ appId: "1:1007793332080:web:f1f24ea5abd19f7e0ff9b5",
+ measurementId: "G-K9ZKTC27J6"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const message = document.getElementById("message");
+const login = document.getElementById("login");
+const account = document.getElementById("account");
+
+document.getElementById("signup").onclick = async () => {
+ const name = document.getElementById("name").value.trim();
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ if (!name || !email || !password) {
+   message.textContent = "Remplis tous les champs.";
+   return;
+ }
+ try {
+   const result = await createUserWithEmailAndPassword(auth,email,password);
+   await updateProfile(result.user,{displayName:name});
+   message.textContent = "Compte créé avec succès !";
+ } catch(error) {
+   message.textContent = "Erreur : " + error.message;
+ }
+};
+
+document.getElementById("signin").onclick = async () => {
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+ try {
+   await signInWithEmailAndPassword(auth,email,password);
+   message.textContent = "Connexion réussie !";
+ } catch(error) {
+   message.textContent = "Erreur : " + error.message;
+ }
+};
+
+document.getElementById("logout").onclick = async () => {
+ await signOut(auth);
+ message.textContent = "Déconnexion réussie.";
+};
+
+onAuthStateChanged(auth,user => {
+ if(user) {
+   login.style.display = "none";
+   account.style.display = "block";
+   document.getElementById("welcome").textContent =
+     "Bienvenue " + (user.displayName || user.email);
+ } else {
+   login.style.display = "block";
+   account.style.display = "none";
+ }
+});
+</script>
+</body>
+</html>
