@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1877f2">
+  <title>FACEDREAM</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root{--blue:#1877f2;--bg:#f0f2f5;--ink:#17212f;--muted:#65758b}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);font:16px system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+    header{background:var(--blue);color:white;padding:16px max(16px,calc((100% - 680px)/2));position:sticky;top:0;z-index:2}
+    header strong{font-size:24px;letter-spacing:.4px}header small{display:block;opacity:.9}
+    main{max-width:680px;margin:16px auto;padding:0 12px 90px}
+    .card{background:white;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 1px 3px #00000012}
+    .muted{color:var(--muted);font-size:13px}.row{display:flex;align-items:center;gap:10px}
+    .avatar{width:40px;height:40px;border-radius:50%;background:#e5efff;color:var(--blue);display:grid;place-items:center;font-weight:800}
+    textarea,input,select{font:inherit;width:100%;border:1px solid #d8e0ea;border-radius:12px;padding:12px;background:white}
+    textarea{min-height:88px;resize:vertical;margin:12px 0}
+    button{border:0;border-radius:12px;padding:10px 14px;font-weight:700;background:var(--blue);color:white}
+    button.secondary{background:#e8f1ff;color:var(--blue)}button:disabled{opacity:.45}
+    .actions{display:flex;gap:8px;margin-top:12px}.actions button{flex:1}
+    nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #e2e7ef;display:flex;justify-content:center;gap:6px;padding:8px;z-index:3}
+    nav button{background:transparent;color:var(--muted);flex:1;max-width:160px;padding:10px 4px}
+    nav button.active{background:#e8f1ff;color:var(--blue)}
+    .hidden{display:none}.pill{display:inline-block;background:#e8f1ff;color:var(--blue);padding:5px 9px;border-radius:30px;font-size:12px;font-weight:700}
+    h2{font-size:18px;margin:0 0 8px}.post-text{white-space:pre-wrap;line-height:1.45;margin:14px 0}
+    .notice{background:#fff8df;border:1px solid #f1df9a;padding:12px;border-radius:12px;font-size:13px;color:#66521a}
+  </style>
+</head>
+<body>
+<header><strong>FACEDREAM</strong><small>Connectez-vous au monde.</small></header>
+<main>
+  <section id="home">
+    <div class="card">
+      <div class="row"><div class="avatar">FD</div><div><b>Créer une publication</b><div class="muted">Partage un moment avec la communauté</div></div></div>
+      <textarea id="draft" placeholder="À quoi penses-tu ?"></textarea>
+      <div class="row" style="justify-content:space-between"><span class="muted">Prototype de démonstration</span><button id="publish">Publier</button></div>
+    </div>
+    <div id="feed"></div>
+  </section>
+  <section id="profile" class="hidden">
+    <div class="card"><div class="row"><div class="avatar">FD</div><div><h2>Mon profil</h2><div class="muted">Membre FACEDREAM (démo)</div></div></div><p>Bienvenue dans ton espace personnel.</p><span class="pill">Compte de démonstration</span></div>
+  </section>
+  <section id="premium" class="hidden">
+    <div class="card"><h2>FACEDREAM Premium</h2><p>Dans la future version : options de personnalisation et expérience sans publicité.</p><div class="notice">Les paiements CDF et USD ne sont pas activés dans ce prototype. Ne saisis aucune information bancaire ici.</div></div>
+  </section>
+  <section id="info" class="hidden">
+    <div class="card"><h2>À propos</h2><p>FACEDREAM est un projet de réseau social indépendant.</p><p class="muted">Cette première maquette fonctionne localement sur ton téléphone. Les publications ne sont pas encore partagées avec d'autres personnes.</p></div>
+  </section>
+</main>
+<nav>
+  <button class="active" data-tab="home">⌂<br>Accueil</button>
+  <button data-tab="profile">♙<br>Profil</button>
+  <button data-tab="premium">★<br>Premium</button>
+  <button data-tab="info">ⓘ<br>Infos</button>
+</nav>
+<script>
+const key='facedream_demo_posts_v1';
+const starter=[
+ {id:1,text:'Bienvenue sur FACEDREAM ! Ici commence notre communauté.',likes:2},
+ {id:2,text:'Partage tes idées, tes photos et tes beaux moments.',likes:1}
+];
+let posts;
+try{posts=JSON.parse(localStorage.getItem(key))||starter}catch(e){posts=starter}
+const feed=document.querySelector('#feed');
+function render(){
+ feed.innerHTML='';
+ posts.forEach(p=>{
+  const el=document.createElement('article');el.className='card';
+  const row=document.createElement('div');row.className='row';
+  const av=document.createElement('div');av.className='avatar';av.textContent='FD';
+  const who=document.createElement('div');who.innerHTML='<b>Utilisateur FACEDREAM</b><div class="muted">Publication de démonstration</div>';
+  row.append(av,who);
+  const body=document.createElement('p');body.className='post-text';body.textContent=p.text;
+  const count=document.createElement('div');count.className='muted';count.textContent=p.likes+' J’aime';
+  const actions=document.createElement('div');actions.className='actions';
+  const like=document.createElement('button');like.className='secondary';like.textContent='👍 J’aime';
+  like.addEventListener('click',()=>{p.likes++;save()});
+  const share=document.createElement('button');share.className='secondary';share.textContent='Partager';
+  share.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(p.text);share.textContent='Copié !'}catch(e){share.textContent='Copie indisponible'}});
+  actions.append(like,share);el.append(row,body,count,actions);feed.append(el);
+ });
+}
+function save(){localStorage.setItem(key,JSON.stringify(posts));render()}
+document.querySelector('#publish').addEventListener('click',()=>{
+ const box=document.querySelector('#draft');const text=box.value.trim();if(!text)return;
+ posts.unshift({id:Date.now(),text,likes:0});box.value='';save();
+});
+document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+ document.querySelector('#'+btn.dataset.tab).classList.remove('hidden');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b===btn));
+}));
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+render();
+</script>
+</body>
+</html>
