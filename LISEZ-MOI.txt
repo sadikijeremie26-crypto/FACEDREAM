@@ -1,0 +1,18 @@
+FACEDREAM — prototype web installable (PWA)
+
+Contenu :
+- index.html : interface interactive
+- manifest.webmanifest : paramètres d'installation
+- sw.js : cache hors ligne simple
+
+Pour tester :
+1. Décompresse ce dossier.
+2. Héberge les fichiers sur un site HTTPS (par exemple GitHub Pages).
+3. Ouvre l'adresse du site dans Chrome sur Android.
+4. Menu ⋮ > « Installer l'application » ou « Ajouter à l'écran d'accueil ».
+
+Limites importantes :
+- Ceci est une maquette locale, pas encore un réseau social en ligne.
+- Les publications sont enregistrées uniquement dans le navigateur du téléphone.
+- Il n'y a pas encore de comptes réels, de messagerie, de serveur, ni de paiements.
+- Ne collecte pas de données personnelles ni de coordonnées de paiement avec cette maquette.
