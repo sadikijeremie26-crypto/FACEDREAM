@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1769e0">
+  <title>FACEDREAM — Réseau social</title>
+  <style>
+    :root{--blue:#1769e0;--blue2:#0d4fb5;--bg:#f3f6fb;--card:#fff;--text:#172033;--muted:#69758a;--line:#e5eaf2;--danger:#c62828}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    button,input,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:11px 15px;font-weight:650}
+    .primary{background:var(--blue);color:#fff}.primary:hover{background:var(--blue2)}.secondary{background:#eaf1ff;color:var(--blue)}.ghost{background:transparent;color:var(--muted);padding:8px}.danger{background:#fff0f0;color:var(--danger)}
+    header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{font-size:23px;font-weight:900;letter-spacing:-.7px;color:var(--blue)}.brand span{color:#1d2940}
+    .wrap{max-width:900px;margin:22px auto;padding:0 14px}.grid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 5px 18px #15294a08;margin-bottom:15px}
+    h1,h2,h3,p{margin-top:0}h2{font-size:19px;margin-bottom:12px}.muted{color:var(--muted)}.small{font-size:13px}
+    input,textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff;color:var(--text);outline:none;margin:6px 0 12px}
+    input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769e018}textarea{resize:vertical;min-height:90px}
+    .auth{max-width:430px;margin:45px auto}.auth .brand{margin-bottom:8px}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.avatar{width:43px;height:43px;border-radius:50%;background:#eaf1ff;color:var(--blue);display:grid;place-items:center;font-weight:800;flex:none;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}
+    .profile-name{font-weight:800}.nav button{display:block;width:100%;text-align:left;margin:5px 0;background:transparent;color:var(--text)}.nav button.active,.nav button:hover{background:#edf3ff;color:var(--blue)}
+    .post{padding:16px}.post-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}.post-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}.post-actions{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:13px}.post-actions button{background:transparent;color:var(--muted);padding:8px 10px}.post-actions button.liked{color:var(--blue)}.comment{border-top:1px solid var(--line);padding:10px 0}.comment-form{display:flex;gap:8px;margin-top:8px}.comment-form input{margin:0}.comment-form button{white-space:nowrap}
+    .hidden{display:none!important}.notice{padding:11px 13px;border-radius:11px;background:#fff7df;color:#775500;margin-bottom:12px;font-size:13px}.error{color:var(--danger);font-size:13px;white-space:pre-wrap}.success{color:#147a3c;font-size:13px}.empty{text-align:center;padding:25px;color:var(--muted)}
+    .profile-cover{height:95px;border-radius:13px;background:linear-gradient(120deg,#1769e0,#6b9df0);margin-bottom:-24px}.profile-summary{position:relative;padding-left:12px}.profile-summary .avatar{width:68px;height:68px;border:4px solid #fff}.footer{font-size:12px;color:var(--muted);text-align:center;padding:20px}
+    @media(max-width:700px){.grid{grid-template-columns:1fr}.sidebar{order:2}.main{order:1}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;width:auto}.wrap{margin:14px auto}header{padding:10px 13px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">FACE<span>DREAM</span></div>
+  <div id="headerUser" class="row hidden">
+    <div id="headerAvatar" class="avatar">F</div>
+    <button id="logoutBtn" class="ghost">Déconnexion</button>
+  </div>
+</header>
+
+<main id="authView" class="wrap auth">
+  <section class="card">
+    <div class="brand">FACEDREAM</div>
+    <p class="muted">Connecte-toi pour retrouver ta communauté.</p>
+    <div id="authError" class="error"></div>
+    <label for="email">Adresse e-mail</label>
+    <input id="email" type="email" autocomplete="email" placeholder="exemple@email.com">
+    <label for="password">Mot de passe</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Au moins 6 caractères">
+    <div id="nameField" class="hidden">
+      <label for="displayName">Ton nom affiché</label>
+      <input id="displayName" maxlength="40" autocomplete="name" placeholder="Ton nom">
+    </div>
+    <button id="loginBtn" class="primary" style="width:100%">Se connecter</button>
+    <button id="signupBtn" class="secondary" style="width:100%;margin-top:9px">Créer un compte</button>
+    <p class="small muted" style="margin:13px 0 0">Ton adresse e-mail n'est pas affichée publiquement.</p>
+  </section>
+</main>
+
+<main id="appView" class="wrap hidden">
+  <div id="notice" class="notice hidden"></div>
+  <div class="grid">
+    <aside class="sidebar">
+      <section class="card">
+        <div class="profile-cover"></div>
+        <div class="profile-summary">
+          <div class="row">
+            <div id="sideAvatar" class="avatar">F</div>
+            <div><div id="sideName" class="profile-name">Mon profil</div><div class="small muted">Sur FACEDREAM</div></div>
+          </div>
+        </div>
+        <div class="nav" style="margin-top:17px">
+          <button class="active" data-view="feed">🏠 Fil d'actualité</button>
+          <button data-view="profile">👤 Mon profil</button>
+        </div>
+      </section>
+      <section class="card small muted">Publie avec respect. Évite de partager ton adresse, ton numéro de téléphone ou des informations privées.</section>
+    </aside>
+    <section class="main">
+      <section id="feedView">
+        <div class="card">
+          <h2>Quoi de neuf ?</h2>
+          <textarea id="postText" maxlength="2000" placeholder="Écris une publication..."></textarea>
+          <div class="row between"><span class="small muted">Maximum 2 000 caractères</span><button id="publishBtn" class="primary">Publier</button></div>
+          <div id="postError" class="error"></div>
+        </div>
+        <div id="posts"><div class="empty">Chargement des publications...</div></div>
+      </section>
+      <section id="profileView" class="hidden">
+        <div class="card">
+          <h2>Mon profil</h2>
+          <label for="profileName">Nom affiché</label>
+          <input id="profileName" maxlength="40" placeholder="Ton nom">
+          <label for="bio">Biographie</label>
+          <textarea id="bio" maxlength="180" placeholder="Quelques mots sur toi..."></textarea>
+          <button id="saveProfileBtn" class="primary">Enregistrer mon profil</button>
+          <div id="profileMessage" class="small" style="margin-top:9px"></div>
+          <p class="small muted" style="margin:12px 0 0">Ton e-mail reste privé. N'inscris pas de coordonnées personnelles dans ta biographie.</p>
+        </div>
+      </section>
+    </section>
+  </div>
+</main>
+<div class="footer">FACEDREAM · Une communauté, des idées et des rêves.</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+  // Configuration du projet FACEDREAM fourni par son propriétaire.
+  const firebaseConfig = {
+    apiKey: "AIzaSyC144Yi8M20PUN2lSy8EdVCX0sZoinmDug",
+    authDomain: "facedream-77f9e.firebaseapp.com",
+    projectId: "facedream-77f9e",
+    storageBucket: "facedream-77f9e.firebasestorage.app",
+    messagingSenderId: "1007793332080",
+    appId: "1:1007793332080:web:f1f24ea5abd19f7e0ff9b5",
+    measurementId: "G-K9ZKTC27J6"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const $ = id => document.getElementById(id);
+  let currentUser = null;
+  let currentProfile = null;
+  let stopPosts = null;
+  let signupMode = false;
+
+  function showError(id, message) { $(id).textContent = message || ""; }
+  function initials(name) { return (name || "F").trim().split(/\s+/).slice(0,2).map(x=>x[0] || "").join("").toUpperCase() || "F"; }
+  function setAvatar(element, name) { element.textContent = initials(name); }
+  function friendlyError(error) {
+    const code = error?.code || "";
+    const messages = {
+      "auth/email-already-in-use":"Cette adresse e-mail possède déjà un compte.",
+      "auth/invalid-email":"L'adresse e-mail n'est pas valide.",
+      "auth/weak-password":"Choisis un mot de passe d'au moins 6 caractères.",
+      "auth/invalid-credential":"Adresse e-mail ou mot de passe incorrect.",
+      "auth/network-request-failed":"Connexion Internet indisponible. Réessaie.",
+      "permission-denied":"Accès refusé par les règles Firestore. Il faut vérifier les règles de sécurité."
+    };
+    return messages[code] || error?.message || "Une erreur est survenue.";
+  }
+
+  $("signupBtn").addEventListener("click", async () => {
+    if (!signupMode) {
+      signupMode = true;
+      $("nameField").classList.remove("hidden");
+      $("signupBtn").textContent = "Valider la création du compte";
+      $("loginBtn").textContent = "J'ai déjà un compte";
+      showError("authError", "Entre ton nom, ton e-mail et un mot de passe d'au moins 6 caractères.");
+      return;
+    }
+    const email = $("email").value.trim();
+    const password = $("password").value;
+    const displayName = $("displayName").value.trim();
+    if (!displayName) return showError("authError", "Écris le nom à afficher.");
+    try {
+      showError("authError", "Création du compte...");
+      const credential = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(credential.user, { displayName });
+      await setDoc(doc(db, "users", credential.user.uid), {
+        uid: credential.user.uid, displayName, bio: "", createdAt: serverTimestamp()
+      });
+      showError("authError", "");
+    } catch (error) { showError("authError", friendlyError(error)); }
+  });
+
+  $("loginBtn").addEventListener("click", async () => {
+    if (signupMode) {
+      signupMode = false;
+      $("nameField").classList.add("hidden");
+      $("signupBtn").textContent = "Créer un compte";
+      $("loginBtn").textContent = "Se connecter";
+      showError("authError", "");
+      return;
+    }
+    try {
+      showError("authError", "Connexion...");
+      await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+      showError("authError", "");
+    } catch (error) { showError("authError", friendlyError(error)); }
+  });
+
+  $("logoutBtn").addEventListener("click", () => signOut(auth));
+
+  async function ensureProfile(user) {
+    const profileRef = doc(db, "users", user.uid);
+    const snap = await getDoc(profileRef);
+    if (!snap.exists()) {
+      const displayName = user.displayName || (user.email ? user.email.split("@")[0] : "Utilisateur");
+      await setDoc(profileRef, { uid:user.uid, displayName, bio:"", createdAt:serverTimestamp() });
+    }
+    const fresh = await getDoc(profileRef);
+    currentProfile = fresh.data() || {};
+    if (!currentProfile.displayName) currentProfile.displayName = user.displayName || "Utilisateur";
+    renderProfile();
+  }
+
+  function renderProfile() {
+    const name = currentProfile?.displayName || "Utilisateur";
+    $("sideName").textContent = name;
+    $("profileName").value = name;
+    $("bio").value = currentProfile?.bio || "";
+    setAvatar($("sideAvatar"), name);
+    setAvatar($("headerAvatar"), name);
+  }
+
+  $("saveProfileBtn").addEventListener("click", async () => {
+    if (!currentUser) return;
+    const displayName = $("profileName").value.trim();
+    const bio = $("bio").value.trim();
+    if (!displayName) return $("profileMessage").textContent = "Le nom ne peut pas être vide.";
+    try {
+      await setDoc(doc(db, "users", currentUser.uid), { uid:currentUser.uid, displayName, bio, updatedAt:serverTimestamp() }, { merge:true });
+      await updateProfile(currentUser, { displayName });
+      currentProfile = { ...currentProfile, displayName, bio };
+      renderProfile();
+      $("profileMessage").textContent = "Profil enregistré.";
+      $("profileMessage").className = "small success";
+    } catch (error) {
+      $("profileMessage").textContent = friendlyError(error);
+      $("profileMessage").className = "small error";
+    }
+  });
+
+  $("publishBtn").addEventListener("click", async () => {
+    const text = $("postText").value.trim();
+    if (!text) return showError("postError", "Écris quelque chose avant de publier.");
+    if (!currentUser) return;
+    try {
+      $("publishBtn").disabled = true;
+      showError("postError", "");
+      await addDoc(collection(db, "posts"), {
+        uid:currentUser.uid,
+        displayName:currentProfile?.displayName || currentUser.displayName || "Utilisateur",
+        text, likes:[], comments:[], createdAt:serverTimestamp()
+      });
+      $("postText").value = "";
+    } catch (error) { showError("postError", friendlyError(error)); }
+    finally { $("publishBtn").disabled = false; }
+  });
+
+  function renderPosts(snapshot) {
+    const container = $("posts");
+    if (snapshot.empty) {
+      container.innerHTML = '<div class="card empty">Aucune publication pour le moment. Sois le premier à publier !</div>';
+      return;
+    }
+    container.replaceChildren();
+    snapshot.forEach(postSnap => {
+      const post = postSnap.data();
+      const card = document.createElement("article");
+      card.className = "card post";
+      const head = document.createElement("div"); head.className = "post-head";
+      const avatar = document.createElement("div"); avatar.className = "avatar"; avatar.textContent = initials(post.displayName);
+      const meta = document.createElement("div");
+      const name = document.createElement("div"); name.className = "profile-name"; name.textContent = post.displayName || "Utilisateur";
+      const date = document.createElement("div"); date.className = "small muted"; date.textContent = post.createdAt?.toDate ? post.createdAt.toDate().toLocaleString("fr-FR") : "À l'instant";
+      meta.append(name,date); head.append(avatar,meta);
+      const body = document.createElement("p"); body.className = "post-body"; body.textContent = post.text || "";
+      const actions = document.createElement("div"); actions.className = "post-actions";
+      const likes = Array.isArray(post.likes) ? post.likes : [];
+      const liked = likes.includes(currentUser.uid);
+      const likeBtn = document.createElement("button"); likeBtn.className = liked ? "liked" : ""; likeBtn.textContent = `${liked ? "♥" : "♡"} J'aime (${likes.length})`;
+      likeBtn.addEventListener("click", async () => {
+        if (liked) return;
+        try { await updateDoc(doc(db,"posts",postSnap.id), { likes:arrayUnion(currentUser.uid) }); }
+        catch(error) { alert(friendlyError(error)); }
+      });
+      const commentBtn = document.createElement("button"); commentBtn.textContent = `💬 Commentaires (${Array.isArray(post.comments) ? post.comments.length : 0})`;
+      actions.append(likeBtn,commentBtn);
+      const commentsBox = document.createElement("div"); commentsBox.className = "hidden";
+      const commentsList = document.createElement("div");
+      (Array.isArray(post.comments) ? post.comments : []).forEach(comment => {
+        const line = document.createElement("div"); line.className = "comment";
+        const strong = document.createElement("strong"); strong.textContent = comment.name || "Utilisateur";
+        const text = document.createElement("span"); text.textContent = " " + (comment.text || "");
+        line.append(strong,text); commentsList.append(line);
+      });
+      const form = document.createElement("form"); form.className = "comment-form";
+      const input = document.createElement("input"); input.maxLength = 500; input.placeholder = "Écrire un commentaire...";
+      const send = document.createElement("button"); send.className = "primary"; send.textContent = "Envoyer";
+      form.append(input,send);
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const value = input.value.trim(); if (!value) return;
+        try {
+          await updateDoc(doc(db,"posts",postSnap.id), { comments:arrayUnion({ uid:currentUser.uid, name:currentProfile?.displayName || "Utilisateur", text:value }) });
+          input.value = "";
+        } catch(error) { alert(friendlyError(error)); }
+      });
+      commentsBox.append(commentsList,form);
+      commentBtn.addEventListener("click", () => commentsBox.classList.toggle("hidden"));
+      card.append(head,body,actions,commentsBox);
+      container.append(card);
+    });
+  }
+
+  document.querySelectorAll("[data-view]").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active", b===button));
+      const profile = button.dataset.view === "profile";
+      $("profileView").classList.toggle("hidden", !profile);
+      $("feedView").classList.toggle("hidden", profile);
+    });
+  });
+
+  onAuthStateChanged(auth, async user => {
+    currentUser = user;
+    if (!user) {
+      if (stopPosts) { stopPosts(); stopPosts = null; }
+      $("authView").classList.remove("hidden");
+      $("appView").classList.add("hidden");
+      $("headerUser").classList.add("hidden");
+      return;
+    }
+    $("authView").classList.add("hidden");
+    $("appView").classList.remove("hidden");
+    $("headerUser").classList.remove("hidden");
+    try {
+      await ensureProfile(user);
+      if (stopPosts) stopPosts();
+      const postsQuery = query(collection(db,"posts"), orderBy("createdAt","desc"));
+      stopPosts = onSnapshot(postsQuery, renderPosts, error => {
+        $("posts").innerHTML = `<div class="card error">${friendlyError(error)}</div>`;
+      });
+    } catch (error) {
+      $("notice").textContent = "Le compte est connecté, mais Firestore refuse l'accès. Vérifie les règles de sécurité de Firestore.";
+      $("notice").classList.remove("hidden");
+      console.error(error);
+    }
+  });
+</script>
+</body>
+</html>
